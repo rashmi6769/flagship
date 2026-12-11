@@ -35,7 +35,7 @@ class User(Base):
     )
 
     projects: Mapped[list["Project"]] = relationship(
-        back_populates="owner", cascade="all, delete-orphan"
+        back_populates="owner", cascade="all, delete-orphan", passive_deletes=True
     )
 
 
@@ -60,10 +60,10 @@ class Project(Base):
 
     owner: Mapped["User"] = relationship(back_populates="projects")
     environments: Mapped[list["Environment"]] = relationship(
-        back_populates="project", cascade="all, delete-orphan"
+        back_populates="project", cascade="all, delete-orphan", passive_deletes=True
     )
     flags: Mapped[list["Flag"]] = relationship(
-        back_populates="project", cascade="all, delete-orphan"
+        back_populates="project", cascade="all, delete-orphan", passive_deletes=True
     )
 
 
@@ -111,7 +111,7 @@ class Flag(Base):
 
     project: Mapped["Project"] = relationship(back_populates="flags")
     settings: Mapped[list["FlagSetting"]] = relationship(
-        back_populates="flag", cascade="all, delete-orphan"
+        back_populates="flag", cascade="all, delete-orphan", passive_deletes=True
     )
 
 

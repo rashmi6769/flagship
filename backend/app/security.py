@@ -1,3 +1,5 @@
+import hashlib
+import secrets
 from datetime import UTC, datetime, timedelta
 
 import bcrypt
@@ -8,10 +10,22 @@ from app.errors import TOKEN_EXPIRED, TOKEN_INVALID, AppError
 
 BCRYPT_ROUNDS = 12
 JWT_ALGORITHM = "HS256"
+API_KEY_PREFIX_LENGTH = 8
 
 # Pre-computed cost-12 bcrypt hash used when login email is not found so response
 # timing stays close to a real password check.
 DUMMY_PASSWORD_HASH = "$2b$12$dpbq3ahX/FWQqaaOmf2gsOmB6ROwFvOl7Ay/cL7ROD6a5UFhMKNZK"
+
+
+def hash_api_key(raw_key: str) -> str:
+    """Return the SHA-256 hex digest of a high-entropy environment API key."""
+    return hashlib.sha256(raw_key.encode("utf-8")).hexdigest()
+
+
+def generate_api_key() -> tuple[str, str, str]:
+    """Generate a random API key and return (plaintext_key, sha256_hash, prefix)."""
+    raw_key = secrets.token_urlsafe(32)
+    return raw_key, hash_api_key(raw_key), raw_key[:API_KEY_PREFIX_LENGTH]
 
 
 def hash_password(password: str) -> str:
